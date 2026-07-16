@@ -1,0 +1,36 @@
+GO ?= go
+GOLANGCI_LINT ?= golangci-lint
+BINARY ?= bin/{{.Name}}
+CACHE_DIR ?= $(CURDIR)/.cache
+GOCACHE ?= $(CACHE_DIR)/go-build
+GOLANGCI_LINT_CACHE ?= $(CACHE_DIR)/golangci-lint
+export GOCACHE
+export GOLANGCI_LINT_CACHE
+
+.PHONY: all lint fmt build test clean cache
+
+all: lint test build
+
+cache:
+	mkdir -p "$(GOCACHE)" "$(GOLANGCI_LINT_CACHE)"
+
+# 静态检查：格式 + vet + golangci-lint
+lint: cache
+	$(GOLANGCI_LINT) run
+	$(GOLANGCI_LINT) fmt --diff
+	$(GO) vet ./...
+
+# 本地修复格式（改写文件）
+fmt: cache
+	$(GO) fmt ./...
+	$(GOLANGCI_LINT) fmt
+
+build: cache
+	$(GO) build -o $(BINARY) ./cmd
+
+test: cache
+	$(GO) test ./...
+
+clean:
+	rm -f "$(BINARY)"
+	rm -rf "$(CURDIR)/bin" "$(CACHE_DIR)"
