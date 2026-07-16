@@ -27,10 +27,6 @@ var templatesFS embed.FS
 const (
 	dirPerm  os.FileMode = 0o750
 	filePerm os.FileMode = 0o600
-
-	// defaultModulePrefix is prepended to -name when -module isn't given,
-	// matching this org's Go module layout.
-	defaultModulePrefix = "codeup.aliyun.com/elecwatt/watt-iot/"
 )
 
 // projectData holds the values substituted into every template.
@@ -111,7 +107,7 @@ func parseArgs() (cliArgs, error) {
 
 	registerAlias(&name, "n", "name", "", "project name (required) — the project is created at <dir>/<name>")
 	registerAlias(&dir, "d", "dir", ".", "parent directory to create the project in")
-	registerAlias(&module, "m", "module", "", "Go module path (default: "+defaultModulePrefix+"<name>)")
+	registerAlias(&module, "m", "module", "", "Go module path (defaults to -name)")
 	flag.StringVar(&goVersion, "go-version", defaultGoVersion(), "Go version to pin in go.mod / Dockerfile / Jenkinsfile")
 	initGit := flag.Bool("git", true, "run 'git init' and wire up .githooks as core.hooksPath when the target isn't already a repo")
 	flag.Parse()
@@ -121,7 +117,7 @@ func parseArgs() (cliArgs, error) {
 		return cliArgs{}, fmt.Errorf("-n/-name is required")
 	}
 	if module == "" {
-		module = defaultModulePrefix + name
+		module = name
 	}
 
 	return cliArgs{
